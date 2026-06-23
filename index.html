@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>localtime - world time comparison</title>
+  <meta name="description" content="Compare times across the world. Show 12H and 24H per row." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#2f80ed" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="localtime" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">&#9719;</span>
+      <span class="brand-name">localtime</span>
+    </div>
+    <div class="topbar-controls">
+      <div class="seg" role="group" aria-label="Default time format">
+        <button type="button" class="seg-btn" data-format="12" title="12 hour (am/pm) everywhere">am/pm</button>
+        <button type="button" class="seg-btn" data-format="24" title="24 hour everywhere">24h</button>
+        <button type="button" class="seg-btn" data-format="both" title="Show both 24h and am/pm on every row">both</button>
+        <button type="button" class="seg-btn" data-format="local" title="Each row in its own local convention (am/pm in Manila, 24h in Madrid)">local</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page">
+  <section class="toolbar">
+    <div class="search-wrap">
+      <input
+        type="text"
+        id="placeInput"
+        class="search-input t-place-input"
+        placeholder="Add a city or timezone..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <ul id="suggestions" class="suggestions" hidden></ul>
+    </div>
+
+    <div class="date-nav">
+      <button type="button" id="prevDay" class="nav-btn t-prev-day" title="Previous day">&#8249;</button>
+      <button type="button" id="todayBtn" class="nav-btn nav-today t-today" title="Jump to today">Today</button>
+      <span class="date-picker-wrap">
+        <span id="dateLabel" class="date-label t-date-label"></span>
+        <input type="date" id="datePicker" class="date-input t-date-picker" aria-label="Pick a date" />
+      </span>
+      <button type="button" id="nextDay" class="nav-btn t-next-day" title="Next day">&#8250;</button>
+    </div>
+
+    <button type="button" id="shareBtn" class="share-btn t-share" title="Copy a link to this exact view">
+      <span class="share-ico" aria-hidden="true"></span>
+      <span class="share-text">Copy link</span>
+    </button>
+  </section>
+
+  <main class="grid-scroll" id="gridScroll">
+    <div id="rows" class="rows"></div>
+    <p id="emptyState" class="empty-state" hidden>
+      No places yet. Search above to add a city or timezone.
+    </p>
+  </main>
+
+  <footer class="footnote">
+    <span id="hint">Tip: tap any hour to pin that moment across every row.</span>
+    <span class="footnote-actions">
+      <button type="button" id="installBtn" class="link-btn t-install" hidden>Install app</button>
+      <button type="button" id="clearAll" class="link-btn t-clear-all" hidden>Clear all</button>
+    </span>
+  </footer>
+  </div>
+
+
+
+
+  <script src="tz-locale.js"></script>
+  <script src="cities.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Register the service worker (enables offline + installability).
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {
+          /* registration failures are non-fatal; the app still works online */
+        });
+      });
+    }
+
+    // Custom install affordance driven by the beforeinstallprompt event.
+    (function () {
+      var deferredPrompt = null;
+      var installBtn = document.getElementById("installBtn");
+      window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        deferredPrompt = event;
+        installBtn.hidden = false;
+      });
+      installBtn.addEventListener("click", function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(function () {
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        });
+      });
+      window.addEventListener("appinstalled", function () {
+        installBtn.hidden = true;
+      });
+    })();
+  </script>
+</body>
+</html>

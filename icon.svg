@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b8bf0"/>
+      <stop offset="1" stop-color="#1f5fc0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- clock face -->
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="22"/>
+  <!-- day/night split inside the face -->
+  <path d="M256 106 A150 150 0 0 1 256 406 Z" fill="#ffffff" opacity="0.16"/>
+  <!-- hands pointing to ~17:00 -->
+  <line x1="256" y1="256" x2="256" y2="150" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+  <line x1="256" y1="256" x2="170" y2="300" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="20" fill="#ffffff"/>
+</svg>
